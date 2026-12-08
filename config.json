@@ -1,0 +1,13 @@
+﻿{
+  "bloquearPanelDeControl": true,
+  "bloquearBarraDeTareas": true,
+  "bloquearColoresYTemas": true,
+  "bloquearUSB": true,
+  "usbModo": "usuario",
+  "bloquearHerramientasAdministrativas": true,
+  "ejecutablesBloqueados": ["mmc.exe", "msconfig.exe"],
+  "bloquearRegistro": true,
+  "bloquearSitiosHosts": true,
+  "bloquearSitiosNavegador": true,
+  "desactivarDoH": true
+}
