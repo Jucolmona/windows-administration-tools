@@ -1,0 +1,26 @@
+# --- Logs y respaldos locales generados en tiempo de ejecución ---
+*.log
+logs/
+backups/
+*.bak
+*.reg
+
+# --- Secretos y credenciales (NUNCA versionar) ---
+*.cred
+*.pscredential
+*.secret
+*.pfx
+*.pem
+.env
+
+# --- Archivos temporales y de sistema ---
+*.tmp
+*.temp
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Artefactos de herramientas / editores ---
+.vscode/
+*.user
+.ps1xml.cache

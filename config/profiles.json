@@ -1,0 +1,120 @@
+{
+  "adminAccount": {
+    "username": "SOPORTE-IMECO",
+    "fullName": "Soporte Sistemas IMECO",
+    "description": "Cuenta administrativa estandarizada de soporte técnico",
+    "passwordNeverExpires": true
+  },
+  "defaults": {
+    "logRoot": "C:\\ProgramData\\IMECO\\Hardening",
+    "allowedBrowsers": ["msedge.exe", "chrome.exe"],
+    "blockedExecutables": [
+      "mmc.exe",
+      "gpedit.msc",
+      "secpol.msc",
+      "services.msc",
+      "compmgmt.msc",
+      "diskmgmt.msc",
+      "devmgmt.msc",
+      "regedit.exe",
+      "msconfig.exe",
+      "msinfo32.exe"
+    ],
+    "disableUsbStorDriver": false,
+    "security": {
+      "enabled": true,
+      "minimumPasswordLength": 12,
+      "passwordComplexity": true,
+      "lockoutThreshold": 5,
+      "lockoutDuration": 15,
+      "disableGuest": true
+    }
+  },
+  "profiles": [
+    {
+      "id": "call-center",
+      "displayName": "Call Center / Agendamiento Telefónico",
+      "defaultUsername": "CallCenter",
+      "description": "Puesto restringido exclusivamente a navegador web y ERP.",
+      "policies": {
+        "blockControlPanel": true,
+        "blockThemesAndWallpaper": true,
+        "blockAdminTools": true,
+        "blockCmdAndPowerShell": true,
+        "blockRegistryTools": true,
+        "blockUsbStorage": true,
+        "blockDriverInstall": true,
+        "applyHostsBlocklist": true
+      },
+      "allowedApps": ["msedge.exe", "chrome.exe"]
+    },
+    {
+      "id": "admisiones",
+      "displayName": "Agendamiento Presencial / Recepción",
+      "defaultUsername": "Agendamiento",
+      "description": "Puesto de atención y agendamiento con bloqueo de USB, drivers y configuración.",
+      "policies": {
+        "blockControlPanel": true,
+        "blockThemesAndWallpaper": true,
+        "blockAdminTools": true,
+        "blockCmdAndPowerShell": true,
+        "blockRegistryTools": true,
+        "blockUsbStorage": true,
+        "blockDriverInstall": true,
+        "applyHostsBlocklist": true
+      },
+      "allowedApps": ["msedge.exe", "chrome.exe"]
+    },
+    {
+      "id": "consultorios",
+      "displayName": "Consultorios / Atención Clínica",
+      "defaultUsername": "Consultorio",
+      "description": "Puesto clínico con bloqueo de USB, drivers y configuración, conservando línea de comandos para herramientas clínicas.",
+      "policies": {
+        "blockControlPanel": true,
+        "blockThemesAndWallpaper": true,
+        "blockAdminTools": true,
+        "blockCmdAndPowerShell": false,
+        "blockRegistryTools": true,
+        "blockUsbStorage": true,
+        "blockDriverInstall": true,
+        "applyHostsBlocklist": false
+      },
+      "allowedApps": ["msedge.exe", "chrome.exe"]
+    },
+    {
+      "id": "personal-administrativo",
+      "displayName": "Personal Administrativo",
+      "defaultUsername": "Administrativo",
+      "description": "Puesto de oficina con restricciones de herramientas administrativas y registro, sin bloqueo de USB.",
+      "policies": {
+        "blockControlPanel": false,
+        "blockThemesAndWallpaper": false,
+        "blockAdminTools": true,
+        "blockCmdAndPowerShell": false,
+        "blockRegistryTools": true,
+        "blockUsbStorage": false,
+        "blockDriverInstall": false,
+        "applyHostsBlocklist": false
+      },
+      "allowedApps": ["msedge.exe", "chrome.exe", "winword.exe", "excel.exe"]
+    },
+    {
+      "id": "estandar-restringido",
+      "displayName": "Estándar Restringido (genérico)",
+      "defaultUsername": "Operador",
+      "description": "Perfil genérico con el máximo nivel de restricciones.",
+      "policies": {
+        "blockControlPanel": true,
+        "blockThemesAndWallpaper": true,
+        "blockAdminTools": true,
+        "blockCmdAndPowerShell": true,
+        "blockRegistryTools": true,
+        "blockUsbStorage": true,
+        "blockDriverInstall": true,
+        "applyHostsBlocklist": true
+      },
+      "allowedApps": ["msedge.exe", "chrome.exe"]
+    }
+  ]
+}
