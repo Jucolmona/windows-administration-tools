@@ -1,4 +1,4 @@
-# Windows Administration Tools — IMECO
+# Windows Administration Tools
 
 Herramienta en PowerShell para estandarizar cuentas locales y aplicar políticas de
 seguridad (*hardening*) en estaciones de trabajo **Windows 10 y Windows 11 Pro** en
@@ -7,9 +7,10 @@ empresas y pymes que no cuentan con un servidor de directorio activo.
 
 ## Objetivo
 
-- Crear y estandarizar la cuenta administrativa local **`SOPORTE-IMECO`**.
+- Crear y estandarizar una **cuenta administrativa local** (nombre configurable al
+  ejecutar; por defecto `SOPORTE`).
 - Crear/configurar **usuarios estándar según su perfil operativo** (agendamiento,
-  call center, admisiones, etc.).
+  call center, admisiones, consultorios, etc.).
 - Aplicar directivas de seguridad local, directivas de grupo local y restricciones de
   usuario: bloqueo de USB/dispositivos, Panel de Control, apariencia/temas,
   herramientas administrativas, instalación de controladores y sitios vía `hosts`.
@@ -36,6 +37,7 @@ windows-administration-tools/
 │   └── modules/              # Accounts, LocalPolicies, DeviceAndDriverLock, NetworkHosts, AuditAndBackup
 ├── tests/
 ├── docs/
+├── legacy/                   # Script monolítico heredado (referencia)
 └── .opencode/
     ├── skills/               # Skills de dominio
     └── memory/               # Estado, decisiones y bitácora del agente
@@ -57,16 +59,28 @@ irm 'https://raw.githubusercontent.com/Jucolmona/windows-administration-tools/ma
 powershell -ExecutionPolicy Bypass -File .\src\Invoke-ImeHardening.ps1
 ```
 
+### Parámetros principales
+
+| Parámetro | Descripción |
+|---|---|
+| `-Accion` | `Aplicar` (defecto), `Revertir` o `Auditar` |
+| `-AdminUserName` | Nombre del usuario administrador local (si se omite, se pregunta o se usa `adminAccount.username`) |
+| `-ProfileName` | Perfil operativo (ver `config/profiles.json`) |
+| `-StandardUserName` | Nombre del usuario estándar |
+| `-Simulate` | Simulación: no modifica nada |
+| `-Force` | Omite la confirmación interactiva |
+| `-Unattended` | Ejecución desatendida (usa valores por defecto) |
+
 ## Seguridad
 
 - **Cero secretos:** no se almacenan contraseñas reales ni datos sensibles en el repositorio.
 - Las credenciales se solicitan en memoria (`Read-Host -AsSecureString`) o vía
-  `$env:IMECO_ADMIN_PASS` (limpiada al finalizar).
+  `$env:ADMIN_PASS` (limpiada al finalizar).
 - Antes de modificar registro, políticas locales o `hosts`, se genera un respaldo local
-  y se registra cada acción en un log (`C:\ProgramData\IMECO\Hardening\`).
+  y se registra cada acción en un log (`C:\ProgramData\WindowsHardening\`).
 
 ## Estado
 
-El script monolítico heredado `Aplicar-Politicas.ps1` está siendo **refactorizado** hacia
-la estructura modular de `src/`. Véase `.opencode/memory/STATE.md` para el detalle del
-avance y el plan de migración.
+El script monolítico heredado fue refactorizado a la estructura modular de `src/`
+(se conserva en `legacy/` como referencia). Véase `.opencode/memory/STATE.md` para el
+detalle del avance y el plan de validación pendiente.

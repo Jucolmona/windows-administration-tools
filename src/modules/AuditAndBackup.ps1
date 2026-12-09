@@ -5,7 +5,7 @@
 
 function Initialize-ImeContext {
     param(
-        [string]$DataRoot = 'C:\ProgramData\IMECO\Hardening',
+        [string]$DataRoot = 'C:\ProgramData\WindowsHardening',
         [switch]$Simulate
     )
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -122,10 +122,11 @@ function Import-ImeConfig {
 }
 
 function Invoke-ImeAudit {
-    param([hashtable]$Context, [string]$StandardUser)
+    param([hashtable]$Context, [string]$StandardUser, [string]$AdminUser)
     Write-ImeLog $Context '=== AUDITORÍA del estado actual ==='
 
-    $admin = $Context.Config.adminAccount.username
+    $admin = $AdminUser
+    if (-not $admin) { $admin = $Context.Config.adminAccount.username }
     $adminExists = Test-ImeLocalUser $admin
     Write-ImeLog $Context ("Administrador '{0}': {1}" -f $admin, $(if ($adminExists) { 'presente' } else { 'NO existe' }))
     if ($adminExists) {
@@ -149,8 +150,8 @@ function Invoke-ImeAudit {
 
     $hosts = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
     $hasBlock = $false
-    if (Test-Path -LiteralPath $hosts) { $hasBlock = [bool](Select-String -Path $hosts -Pattern 'BEGIN IMECO-BLOCKLIST' -Quiet) }
-    Write-ImeLog $Context ("Bloque hosts IMECO: {0}" -f $(if ($hasBlock) { 'presente' } else { 'ausente' }))
+    if (Test-Path -LiteralPath $hosts) { $hasBlock = [bool](Select-String -Path $hosts -Pattern 'BEGIN HARDENING-BLOCKLIST' -Quiet) }
+    Write-ImeLog $Context ("Bloque hosts: {0}" -f $(if ($hasBlock) { 'presente' } else { 'ausente' }))
 
     Write-ImeLog $Context '=== Fin de auditoría ==='
 }

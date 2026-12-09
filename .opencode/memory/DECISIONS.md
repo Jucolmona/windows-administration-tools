@@ -1,7 +1,7 @@
 # DECISIONS — Decisiones técnicas cerradas
 
-## D-001 · Nombre fijo del administrador local: `SOPORTE-IMECO`
-- **Decisión:** estandarizar el administrador local con el nombre exacto `SOPORTE-IMECO` (no el genérico `SOPORTE-COMPANY` que figuraba en `AGENTS.md`).
+## D-001 · Nombre fijo del administrador local: `SOPORTE` *(reemplazada por D-011)*
+- **Decisión:** estandarizar el administrador local con el nombre exacto `SOPORTE` (no el genérico `SOPORTE-COMPANY` que figuraba en `AGENTS.md`).
 - **Contexto/Motivo:** coherencia con `config/profiles.json` (`adminAccount.username`) y con las skills `local-accounts-and-profiles` y `windows-local-gpo-hardening`.
 - **Impacto/Alternativa descartada:** se descartó mantener un nombre libre digitado; se requiere nombre fijo + contraseña segura en memoria (nunca en repo).
 
@@ -17,7 +17,7 @@
 
 ## D-004 · Estructura modular objetivo (5 módulos + orquestador)
 - **Decisión:** separar el script heredado en:
-  - `Accounts.ps1` (SOPORTE-IMECO + usuario estándar por perfil, grupos por SID, carga de `NTUSER.DAT`/MLGPO)
+  - `Accounts.ps1` (SOPORTE + usuario estándar por perfil, grupos por SID, carga de `NTUSER.DAT`/MLGPO)
   - `LocalPolicies.ps1` (directivas de seguridad local, políticas de usuario vía registro, `gpupdate`)
   - `DeviceAndDriverLock.ps1` (USB/almacenamiento removible, instalación de drivers, herramientas administrativas)
   - `NetworkHosts.ps1` (bloque `hosts` idempotente, URLBlocklist de navegador, DoH off)
@@ -28,7 +28,7 @@
 
 ## D-005 · Aplicación de políticas de usuario en workgroup (sin AD)
 - **Decisión:** priorizar carga temporal de `NTUSER.DAT` (`reg load`/`reg unload` con `try/finally`) como base, y añadir soporte MLGPO/`Registry.pol` por `<SID>` (`GroupPolicyUsers\<SID>`) y `C:\Users\Default\NTUSER.DAT` para perfiles aún no creados.
-- **Contexto/Motivo:** es la forma real de aplicar políticas por usuario específico sin afectar a `SOPORTE-IMECO`.
+- **Contexto/Motivo:** es la forma real de aplicar políticas por usuario específico sin afectar a `SOPORTE`.
 - **Impacto/Alternativa descartada:** se descarta aplicar solo a `HKLM` (afectaría a todos los usuarios).
 
 ## D-006 · Codificación UTF-8 con BOM en los `.ps1`
@@ -44,7 +44,7 @@
 ## D-008 · Bloqueo USB a nivel de equipo
 - **Decisión:** bloquear almacenamiento removible vía `HKLM\...\RemovableStorageDevices` (Deny_All/Read/Write) y `USBSTOR Start=4` opcional (`defaults.disableUsbStorDriver`).
 - **Contexto/Motivo:** la skill `windows-local-gpo-hardening` indica ámbito de equipo para USB/dispositivos.
-- **Impacto/Alternativa descartada:** afecta a `SOPORTE-IMECO`; reversión documentada en el runbook.
+- **Impacto/Alternativa descartada:** afecta a `SOPORTE`; reversión documentada en el runbook.
 
 ## D-009 · Usuario estándar sin contraseña (kiosco)
 - **Decisión:** mantener `-NoPassword` (comportamiento heredado) para puestos kiosco, registrando AVISO.
@@ -55,3 +55,18 @@
 - **Decisión:** aplicar políticas de usuario montando `NTUSER.DAT` (`reg load`/`unload`) con creación de perfil automática (`CreateProfile`); MLGPO/`Registry.pol` queda diferido.
 - **Contexto/Motivo:** la creación de perfil bajo demanda cubre el caso "usuario sin perfil previo".
 - **Impacto/Alternativa descartada:** MLGPO (Opción A de la skill) se evaluará como alternativa.
+
+## D-011 · Nombre de administrador configurable en tiempo de ejecución
+- **Decisión:** el nombre del administrador local se define al ejecutar: parámetro `-AdminUserName`, o `adminAccount.username` en `config/profiles.json` (por defecto `SOPORTE`), o pregunta interactiva.
+- **Contexto/Motivo:** petición del usuario: la herramienta debe ser genérica y permitir elegir el nombre del administrador en cada despliegue (no fijar un nombre de empresa).
+- **Impacto/Alternativa descartada:** reemplaza D-001 (nombre fijo). Se añadió `Resolve-ImeAdminUserName` y `-AdminUserName` al orquestador; `Initialize-ImeAdminAccount` recibe el nombre por parámetro.
+
+## D-012 · Desmarca de branding corporativo ("IMECO") hacia un nombre genérico
+- **Decisión:** quitar la referencia "IMECO" de README, docs, config y literales visibles (ruta de datos, variable de entorno, marcadores de `hosts`, mensajes). Se conserva el prefijo interno de código `Ime` y el nombre `Invoke-ImeHardening.ps1`.
+- **Contexto/Motivo:** petición del usuario: la herramienta no debe presentarse como "para IMECO"; debe ser reutilizable.
+- **Impacto/Alternativa descartada:** renombrados `C:\ProgramData\IMECO\Hardening` → `C:\ProgramData\WindowsHardening`, `$env:IMECO_ADMIN_PASS` → `$env:ADMIN_PASS`, `IMECO-BLOCKLIST` → `HARDENING-BLOCKLIST`. Se descartó renombrar el prefijo `Ime` (refactor amplio no solicitado).
+
+## D-013 · Retiro de archivos heredados a `legacy/`
+- **Decisión:** mover `Aplicar-Politicas.ps1` y `config/config.json` a `legacy/` (ya no se usan; el refactor los sustituye).
+- **Contexto/Motivo:** pendiente de la refactorización; el script monolítico queda como referencia histórica.
+- **Impacto/Alternativa descartada:** se descartó borrarlos (Git conserva el historial; se prefiere mover a `legacy/` para no perder código).

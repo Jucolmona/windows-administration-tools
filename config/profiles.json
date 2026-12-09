@@ -1,12 +1,12 @@
 {
   "adminAccount": {
-    "username": "SOPORTE-IMECO",
-    "fullName": "Soporte Sistemas IMECO",
+    "username": "SOPORTE",
+    "fullName": "Soporte Técnico Local",
     "description": "Cuenta administrativa estandarizada de soporte técnico",
     "passwordNeverExpires": true
   },
   "defaults": {
-    "logRoot": "C:\\ProgramData\\IMECO\\Hardening",
+    "logRoot": "C:\\ProgramData\\WindowsHardening",
     "allowedBrowsers": ["msedge.exe", "chrome.exe"],
     "blockedExecutables": [
       "mmc.exe",

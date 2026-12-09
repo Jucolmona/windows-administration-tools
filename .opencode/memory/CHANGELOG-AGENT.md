@@ -7,13 +7,20 @@
 - **Creado:** `.gitignore`, `README.md`, `.opencode/memory/{STATE,DECISIONS,CHANGELOG-AGENT}.md`,
   directorios `src/`, `src/modules/`, `tests/`, `docs/`, `.opencode/memory/`.
 - **Migrado (git mv):** `sitios.txt` → `config/sites-blocklist.txt`; `config.json` → `config/config.json`.
-- **Editado `AGENTS.md`:** `SOPORTE-COMPANY` → `SOPORTE-IMECO`; alta de skill `project-scaffolding`.
+- **Editado `AGENTS.md`:** `SOPORTE-COMPANY` → `SOPORTE`; alta de skill `project-scaffolding`.
 - **Resultado:** estructura base lista. `Aplicar-Politicas.ps1` **sin modificar**; diagnóstico y
   plan de refactorización entregados al usuario para validación previa.
 
 ## 2026-12-08 (2ª intervención) — Refactor modular completo
 - **Creado:** `src/Invoke-ImeHardening.ps1` + `src/modules/{Accounts,LocalPolicies,DeviceAndDriverLock,NetworkHosts,AuditAndBackup}.ps1`.
-- **Actualizado:** `config/profiles.json` (5 perfiles + `defaults` + `security`), `tests/Validate-Project.ps1`, `docs/runbook-imeco.md`.
+- **Actualizado:** `config/profiles.json` (5 perfiles + `defaults` + `security`), `tests/Validate-Project.ps1`, `docs/runbook.md`.
 - **Corregido:** codificación UTF-8 con BOM; bug `$var:` en string (`${Path}`); convención de retorno de arrays.
 - **Validado:** 10/10 archivos OK (AST/JSON/codificación); 38 funciones cargadas; prueba funcional de políticas (24 entradas) y blocklist (0 dominios) OK.
 - **Resultado:** refactor funcional y validado. `Aplicar-Politicas.ps1` y `config/config.json` se conservan como heredados pendientes de retiro tras validación en producción.
+
+## 2026-12-08 (3ª intervención) — Administrador configurable + desmarca "IMECO" + retiro de heredados
+- **Retirado a `legacy/`:** `Aplicar-Politicas.ps1` y `config/config.json` (git mv).
+- **Administrador configurable:** añadido `-AdminUserName` y `Resolve-ImeAdminUserName`; `Initialize-ImeAdminAccount` recibe el nombre; `Invoke-ImeAudit` acepta `AdminUser`.
+- **Desmarca genérica:** README y literales sin "IMECO"; `C:\ProgramData\WindowsHardening`, `$env:ADMIN_PASS`, `HARDENING-BLOCKLIST`; `adminAccount.username` por defecto `SOPORTE`.
+- **Docs:** `docs/runbook-imeco.md` → `docs/runbook.md`; `AGENTS.md` y skill `local-accounts-and-profiles` actualizadas.
+- **Validado:** 9/9 archivos OK; prueba funcional del administrador configurable (`-AdminUserName` / default) OK.

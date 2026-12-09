@@ -1,12 +1,12 @@
 ---
 name: project-scaffolding
-description: Crea, verifica y mantiene la estructura estándar de carpetas y archivos base del repositorio windows-administration-tools para IMECO, migrando archivos existentes sin perder código.
+description: Crea, verifica y mantiene la estructura estándar de carpetas y archivos base del repositorio windows-administration-tools para cualquier organización, migrando archivos existentes sin perder código.
 ---
 
 # Skill: Arquitectura y Estructura del Repositorio (`project-scaffolding`)
 
 ## Propósito
-Garantizar que todo el código, configuraciones, documentación, pruebas y memoria de contexto del proyecto `windows-administration-tools` (IMECO) sigan una estructura modular limpia, idempotente y compatible con ejecución directa desde GitHub vía PowerShell.
+Garantizar que todo el código, configuraciones, documentación, pruebas y memoria de contexto del proyecto `windows-administration-tools` sigan una estructura modular limpia, idempotente y compatible con ejecución directa desde GitHub vía PowerShell.
 
 ## Cuándo usar esta Skill
 - Al inicializar o reorganizar el repositorio.
@@ -29,7 +29,7 @@ windows-administration-tools/
 ├── src/
 │   ├── Invoke-ImeHardening.ps1      # Punto de entrada principal (menú/parámetros y orquestación)
 │   └── modules/
-│       ├── Accounts.ps1             # Creación/estandarización de SOPORTE-IMECO y usuarios estándar
+│       ├── Accounts.ps1             # Creación/estandarización de SOPORTE y usuarios estándar
 │       ├── LocalPolicies.ps1        # Directivas de seguridad local, grupo local y políticas de usuario
 │       ├── DeviceAndDriverLock.ps1  # Bloqueo de USB, drivers y herramientas administrativas
 │       ├── NetworkHosts.ps1         # Gestión segura e idempotente del archivo hosts
@@ -37,7 +37,7 @@ windows-administration-tools/
 ├── tests/
 │   └── Validate-Project.ps1         # Validación de sintaxis PowerShell (AST) y estructura JSON
 ├── docs/
-│   └── runbook-imeco.md             # Manual operativo para auxiliares de sistemas en IMECO
+│   └── runbook.md             # Manual operativo para auxiliares de sistemas en la organización
 └── .opencode/
     ├── skills/
     │   ├── project-scaffolding/
@@ -45,7 +45,7 @@ windows-administration-tools/
     │   ├── windows-local-gpo-hardening/
     │   │   └── SKILL.md             # Reglas de políticas locales, registro, USB y drivers
     │   ├── local-accounts-and-profiles/
-    │   │   └── SKILL.md             # Estándar SOPORTE-IMECO y perfiles estándar
+    │   │   └── SKILL.md             # Estándar SOPORTE y perfiles estándar
     │   ├── github-ps-bootstrap/
     │   │   └── SKILL.md             # Ejecución remota desde GitHub sin clonar y manejo de errores
     │   └── context-handoff-journal/

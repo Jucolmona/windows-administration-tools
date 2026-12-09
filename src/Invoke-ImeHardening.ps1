@@ -1,13 +1,13 @@
 ﻿<#
 .SYNOPSIS
     Estandariza cuentas locales y aplica políticas de seguridad (hardening) en
-    Windows 10 y Windows 11 Pro sin Active Directory, para IMECO.
+    Windows 10 y Windows 11 Pro sin Active Directory, para cualquier organización.
 
 .DESCRIPTION
     Punto de entrada de la herramienta. Verifica privilegios y entorno, resuelve
     la ubicación de módulos/configuración (local o descargada desde GitHub),
     carga el perfil operativo y orquesta los módulos:
-      - Accounts.ps1            : SOPORTE-IMECO + usuario estándar por perfil
+      - Accounts.ps1            : SOPORTE + usuario estándar por perfil
       - LocalPolicies.ps1       : directivas de seguridad local y políticas de usuario
       - DeviceAndDriverLock.ps1 : USB, instalación de drivers y dispositivos
       - NetworkHosts.ps1        : bloqueo de sitios (hosts + navegador + DoH)
@@ -22,6 +22,10 @@
 .PARAMETER StandardUserName
     Nombre del usuario estándar. Si se omite, se usa defaultUsername del perfil
     o se pregunta de forma interactiva.
+
+.PARAMETER AdminUserName
+    Nombre del usuario administrador local. Si se omite, se usa el valor de
+    adminAccount.username en profiles.json o se pregunta de forma interactiva.
 
 .PARAMETER Simulate
     Modo simulación: no modifica nada, solo muestra qué haría.
@@ -61,6 +65,7 @@ param(
     [string]$Accion = 'Aplicar',
     [string]$ProfileName,
     [string]$StandardUserName,
+    [string]$AdminUserName,
     [switch]$Simulate,
     [switch]$Force,
     [switch]$Unattended,
@@ -69,7 +74,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$DataRoot = 'C:\ProgramData\IMECO\Hardening'
+$DataRoot = 'C:\ProgramData\WindowsHardening'
 $RepoOwner = 'Jucolmona'
 $RepoName = 'windows-administration-tools'
 $RepoBranch = 'main'
@@ -186,7 +191,9 @@ try {
     if ($Accion -eq 'Auditar') {
         $user = $StandardUserName
         if (-not $user -and -not $Unattended) { $user = $ctx.Profile.defaultUsername }
-        Invoke-ImeAudit $ctx $user
+        $adminUser = $AdminUserName
+        if (-not $adminUser) { $adminUser = $ctx.Config.adminAccount.username }
+        Invoke-ImeAudit $ctx $user $adminUser
         $exitCode = Complete-ImeRun $ctx 'Auditoría'
         exit $exitCode
     }
@@ -203,13 +210,19 @@ try {
         }
     }
 
+    # Resolver usuario administrador (solo relevante para Aplicar)
+    $adminUser = $null
+    if ($Accion -eq 'Aplicar') {
+        $adminUser = Resolve-ImeAdminUserName $ctx $AdminUserName -Unattended:$Unattended
+    }
+
     # Confirmación
     if (-not $Force -and -not $Simulate -and -not $Unattended) {
         Write-Host ''
         Write-Host "Acción: $Accion" -ForegroundColor Cyan
         Write-Host ("  Perfil: {0} ({1})" -f $ctx.Profile.id, $ctx.Profile.displayName)
         if ($stdUser) { Write-Host "  Usuario estándar: $stdUser" }
-        Write-Host "  Administrador: $($ctx.Config.adminAccount.username)"
+        if ($adminUser) { Write-Host "  Administrador: $adminUser" }
         if ((Read-Host '¿Continuar? (S/N)') -notmatch '^[sSyY]') {
             Write-ImeLog $ctx 'Cancelado por el usuario.'
             exit 0
@@ -219,7 +232,7 @@ try {
     # Dispatch
     switch ($Accion) {
         'Aplicar' {
-            $null = Initialize-ImeAdminAccount $ctx
+            $null = Initialize-ImeAdminAccount $ctx $adminUser
             if ($stdUser) {
                 $null = Initialize-ImeStandardUser $ctx $stdUser
                 Assert-ImeStandardUserIsolation $ctx $stdUser
@@ -246,7 +259,7 @@ catch {
     $exitCode = 1
 }
 finally {
-    if ($env:IMECO_ADMIN_PASS) { Remove-Item Env:\IMECO_ADMIN_PASS -ErrorAction SilentlyContinue }
+    if ($env:ADMIN_PASS) { Remove-Item Env:\ADMIN_PASS -ErrorAction SilentlyContinue }
 }
 
 exit $exitCode

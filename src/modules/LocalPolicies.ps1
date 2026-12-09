@@ -141,7 +141,7 @@ function Set-ImeSecurityPolicy {
     if ($sec.lockoutDuration) { $lines += "ResetLockoutCount = $($sec.lockoutDuration)" }
     if ($sec.disableGuest) { $lines += 'EnableGuestAccount = 0' }
 
-    $inf = Join-Path $Context.BackupDir 'imeco-security.inf'
+    $inf = Join-Path $Context.BackupDir 'security-hardening.inf'
     Set-Content -LiteralPath $inf -Value $lines -Encoding Unicode
 
     if ($Context.Simulate) {

@@ -6,7 +6,7 @@ description: Aplica y audita políticas locales de seguridad, directivas de grup
 # Skill: Windows Local GPO & Hardening (`windows-local-gpo-hardening`)
 
 ## Propósito
-Estandarizar el endurecimiento (*hardening*) de estaciones de trabajo en **entornos sin Active Directory** (Windows 10 y Windows 11 Pro) para perfiles operativos de IMECO (como agendamiento o *call center*, consultorios, personal administrativo y admisiones o recepcion), garantizando que el usuario estándar solo pueda operar su navegador autorizado, impresoras, herramientas de office y el ERP, sin romper la administración de `SOPORTE-IMECO`.
+Estandarizar el endurecimiento (*hardening*) de estaciones de trabajo en **entornos sin Active Directory** (Windows 10 y Windows 11 Pro) para perfiles operativos de la organización (como agendamiento o *call center*, consultorios, personal administrativo y admisiones o recepcion), garantizando que el usuario estándar solo pueda operar su navegador autorizado, impresoras, herramientas de office y el ERP, sin romper la administración de `SOPORTE`.
 
 ## Cuándo usar esta Skill
 - Al implementar o modificar `src/modules/LocalPolicies.ps1`, `src/modules/DeviceAndDriverLock.ps1`, `src/modules/NetworkHosts.ps1` o `src/modules/AuditAndBackup.ps1`.
@@ -15,9 +15,9 @@ Estandarizar el endurecimiento (*hardening*) de estaciones de trabajo en **entor
 
 ## Principios y Reglas Operativas
 
-1. **Separación por ámbito (Equipo vs. Usuario vs. Administrador `SOPORTE-IMECO`):**
+1. **Separación por ámbito (Equipo vs. Usuario vs. Administrador `SOPORTE`):**
    - Aplicar restricciones de almacenamiento removible, controladores/dispositivos y seguridad del sistema a nivel de **Equipo (`HKLM` / políticas de máquina)**.
-   - Aplicar restricciones de interfaz de usuario, Panel de Control, temas/apariencia y herramientas restringidas al **usuario estándar (`HKCU` / directiva de usuario local)**, evitando bloquear herramientas administrativas cuando se opere con `SOPORTE-IMECO` o con privilegios elevados explícitos.
+   - Aplicar restricciones de interfaz de usuario, Panel de Control, temas/apariencia y herramientas restringidas al **usuario estándar (`HKCU` / directiva de usuario local)**, evitando bloquear herramientas administrativas cuando se opere con `SOPORTE` o con privilegios elevados explícitos.
    - Ejecutar `gpupdate /force` tras actualizar políticas locales o de registro cuando aplique.
 
 2. **Bloqueo de USB y Almacenamiento Removible sin romper periféricos esenciales:**
@@ -31,7 +31,7 @@ Estandarizar el endurecimiento (*hardening*) de estaciones de trabajo en **entor
    - Bloquear cambios de fondo, temas y apariencia en el perfil estándar (`NoChangingWallPaper` / `NoThemesTab` / políticas de escritorio correspondientes).
 
 4. **Gestión Segura del Archivo `hosts` y Sitios Bloqueados:**
-   - Administrar los dominios de `config/sites-blocklist.txt` dentro de un bloque delimitado y marcado (ej. `# BEGIN IMECO-BLOCKLIST` ... `# END IMECO-BLOCKLIST`) en `C:\Windows\System32\drivers\etc\hosts` para que la operación sea **idempotente** y no duplique entradas ni borre líneas legítimas previas.
+   - Administrar los dominios de `config/sites-blocklist.txt` dentro de un bloque delimitado y marcado (ej. `# BEGIN HARDENING-BLOCKLIST` ... `# END HARDENING-BLOCKLIST`) en `C:\Windows\System32\drivers\etc\hosts` para que la operación sea **idempotente** y no duplique entradas ni borre líneas legítimas previas.
    - Evitar bloquear dominios requeridos por el ERP, autenticación o servicios esenciales del sistema/navegador.
 
 5. **Respaldo Previo, Auditoría y Reversión:**

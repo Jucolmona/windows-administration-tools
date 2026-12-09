@@ -1,5 +1,5 @@
 ﻿# Módulo: Accounts.ps1
-# Cuentas locales: estandarización de SOPORTE-IMECO, creación/aislamiento del
+# Cuentas locales: estandarización de SOPORTE, creación/aislamiento del
 # usuario estándar según perfil, resolución de grupos por SID y carga temporal
 # de NTUSER.DAT para aplicar políticas por usuario sin AD.
 
@@ -80,18 +80,39 @@ function Read-ImeSecurePassword {
 
 function Get-ImeSecurePassword {
     param([hashtable]$Context)
-    if ($env:IMECO_ADMIN_PASS) {
-        return (ConvertTo-SecureString -String $env:IMECO_ADMIN_PASS -AsPlainText -Force)
+    if ($env:ADMIN_PASS) {
+        return (ConvertTo-SecureString -String $env:ADMIN_PASS -AsPlainText -Force)
     }
     return (Read-ImeSecurePassword)
 }
 
-# --- Cuenta administrativa SOPORTE-IMECO ---
+# --- Cuenta administrativa local (nombre configurable) ---
+
+function Resolve-ImeAdminUserName {
+    param([hashtable]$Context, [string]$Requested, [switch]$Unattended)
+    if ($Requested) {
+        if ($Requested -notmatch $UserNameRegex) { throw "Nombre de usuario inválido: $Requested" }
+        return $Requested
+    }
+    $def = $Context.Config.adminAccount.username
+    if ($Unattended) {
+        if (-not $def) { throw 'No se indicó nombre de administrador y la configuración no define adminAccount.username.' }
+        return $def
+    }
+    while ($true) {
+        $msg = 'Nombre del usuario ADMINISTRADOR'
+        if ($def) { $msg += " (Enter = '$def')" }
+        $n = (Read-Host $msg).Trim()
+        if (-not $n -and $def) { return $def }
+        if ($n -match $UserNameRegex) { return $n }
+        Write-Host '  Nombre inválido: 1-20 caracteres (letras, números, punto, guion o guion bajo).' -ForegroundColor Yellow
+    }
+}
 
 function Initialize-ImeAdminAccount {
-    param([hashtable]$Context)
+    param([hashtable]$Context, [string]$Name)
     $cfg = $Context.Config.adminAccount
-    $name = $cfg.username
+    $name = $Name
 
     if (Test-ImeLocalUser $name) {
         Write-ImeLog $Context "El administrador '$name' ya existe; se valida su estado." 'AVISO'
@@ -155,7 +176,7 @@ function Initialize-ImeStandardUser {
         }
         else {
             New-LocalUser -Name $Name -NoPassword -UserMayNotChangePassword -AccountNeverExpires `
-                -Description 'Usuario estándar (perfil IMECO)' -ErrorAction Stop | Out-Null
+                -Description 'Usuario estándar (perfil estándar)' -ErrorAction Stop | Out-Null
             Write-ImeLog $Context "Usuario estándar '$Name' creado." 'OK'
         }
     }

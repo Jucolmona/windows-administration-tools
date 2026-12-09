@@ -1,10 +1,10 @@
-# AGENTS.md — Windows Administration Tools (IMECO)
+# AGENTS.md — Windows Administration Tools
 
 ## Contexto del Proyecto
 Herramienta en PowerShell para estandarizar cuentas locales y aplicar políticas de seguridad en estaciones de trabajo Windows 10 y Windows 11 Pro sin Active Directory (entorno workgroup / local) en cualquier organizacion, empresa o pymes que no cuenten con un servidor de directorio activo.
 
 ## Requisitos Funcionales Clave
-1. **Administrador estandarizado:** Crear/configurar siempre el usuario administrador local `SOPORTE-IMECO` con privilegios administrativos completos y contraseña segura (nunca hardcodeada en el repo).
+1. **Administrador local:** Crear/configurar un usuario administrador local con nombre configurable al ejecutar (`-AdminUserName` o `adminAccount.username` en `config/profiles.json`; por defecto `SOPORTE`), privilegios administrativos completos y contraseña segura (nunca hardcodeada en el repo).
 2. **Usuarios estándar por perfil/rol:** Permitir crear o configurar cuentas de usuario estándar eligiendo un perfil al ejecutar el script (ej. `agendamiento`, `call-center`, `estandar-restringido`).
 3. **Políticas y restricciones:**
    - Aplicar directivas de seguridad local, directivas de grupo local y políticas orientadas al usuario estándar (equivalentes a lo configurado en `mmc` / políticas locales).

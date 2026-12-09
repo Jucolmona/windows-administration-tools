@@ -27,8 +27,8 @@ function Import-ImeBlocklist {
 function Update-ImeHostsBlock {
     param([hashtable]$Context, [string[]]$Domains, [switch]$Remove)
     $path = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
-    $ini = '# BEGIN IMECO-BLOCKLIST'
-    $fin = '# END IMECO-BLOCKLIST'
+    $ini = '# BEGIN HARDENING-BLOCKLIST'
+    $fin = '# END HARDENING-BLOCKLIST'
 
     Write-ImeLog $Context ("--- Archivo hosts ($(if ($Remove) { 'quitar bloque' } else { 'actualizar bloque' })) ---")
     if (-not (Test-Path -LiteralPath $path)) { throw "No se encontró $path" }
