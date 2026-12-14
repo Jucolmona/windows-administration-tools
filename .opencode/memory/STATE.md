@@ -16,11 +16,11 @@
 - **Validación:** 9/9 archivos OK (AST/JSON/codificación); 38 funciones; prueba funcional del administrador configurable OK.
 
 ## Último avance
-- Turno actual (3ª intervención):
-  - Administrador configurable (`-AdminUserName` + `Resolve-ImeAdminUserName`; `Initialize-ImeAdminAccount` recibe el nombre; `Invoke-ImeAudit` acepta `AdminUser`).
-  - Desmarca de "IMECO" → genérico (ruta de datos `C:\ProgramData\WindowsHardening`, `$env:ADMIN_PASS`, `HARDENING-BLOCKLIST`, `docs/runbook.md`).
-  - Retiro de heredados a `legacy/`.
-- Bugs previos corregidos: codificación UTF-8 con BOM; `$var:` en string; retorno de arrays.
+- Turno actual (4ª intervención):
+  - Corregida la ejecución remota `irm | iex`: el entry point ahora es ASCII puro sin BOM (el BOM rompía el parseo del bloque de comentarios). Los módulos conservan UTF-8 con BOM.
+  - README: sección "Prueba sin efectos (simulación)" con `-Simulate`.
+- Intervención previa (3ª): administrador configurable, desmarca "IMECO" → genérico y retiro de heredados a `legacy/`.
+- Bugs previos corregidos: codificación UTF-8 con BOM (módulos); `$var:` en string; retorno de arrays.
 
 ## Próximos pasos (priorizado)
 1. Probar en Windows 10 y Windows 11 Pro reales (máquina/VM): carga de `NTUSER.DAT`, `secedit`, `DisallowRun`, `DenyUnspecified`, bloque USB y `hosts`.

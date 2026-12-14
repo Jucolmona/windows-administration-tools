@@ -59,6 +59,17 @@ irm 'https://raw.githubusercontent.com/Jucolmona/windows-administration-tools/ma
 powershell -ExecutionPolicy Bypass -File .\src\Invoke-ImeHardening.ps1
 ```
 
+### Prueba sin efectos (simulación)
+
+Descarga el script y lo ejecuta en modo `-Simulate` (no modifica nada, solo muestra qué haría):
+
+```powershell
+$f = "$env:TEMP\ime-hardening.ps1"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/Jucolmona/windows-administration-tools/main/src/Invoke-ImeHardening.ps1' -OutFile $f
+powershell -ExecutionPolicy Bypass -File $f -Simulate
+```
+
 ### Parámetros principales
 
 | Parámetro | Descripción |

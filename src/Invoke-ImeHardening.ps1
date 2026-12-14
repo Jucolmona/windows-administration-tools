@@ -1,17 +1,17 @@
-﻿<#
+<#
 .SYNOPSIS
-    Estandariza cuentas locales y aplica políticas de seguridad (hardening) en
-    Windows 10 y Windows 11 Pro sin Active Directory, para cualquier organización.
+    Estandariza cuentas locales y aplica politicas de seguridad (hardening) en
+    Windows 10 y Windows 11 Pro sin Active Directory, para cualquier organizacion.
 
 .DESCRIPTION
     Punto de entrada de la herramienta. Verifica privilegios y entorno, resuelve
-    la ubicación de módulos/configuración (local o descargada desde GitHub),
-    carga el perfil operativo y orquesta los módulos:
-      - Accounts.ps1            : SOPORTE + usuario estándar por perfil
-      - LocalPolicies.ps1       : directivas de seguridad local y políticas de usuario
-      - DeviceAndDriverLock.ps1 : USB, instalación de drivers y dispositivos
+    la ubicacion de modulos/configuracion (local o descargada desde GitHub),
+    carga el perfil operativo y orquesta los modulos:
+      - Accounts.ps1            : SOPORTE + usuario estandar por perfil
+      - LocalPolicies.ps1       : directivas de seguridad local y politicas de usuario
+      - DeviceAndDriverLock.ps1 : USB, instalacion de drivers y dispositivos
       - NetworkHosts.ps1        : bloqueo de sitios (hosts + navegador + DoH)
-      - AuditAndBackup.ps1      : logging, respaldos y auditoría
+      - AuditAndBackup.ps1      : logging, respaldos y auditoria
 
 .PARAMETER Accion
     Aplicar (por defecto), Revertir o Auditar.
@@ -20,7 +20,7 @@
     Identificador de perfil en config/profiles.json (ej. call-center).
 
 .PARAMETER StandardUserName
-    Nombre del usuario estándar. Si se omite, se usa defaultUsername del perfil
+    Nombre del usuario estandar. Si se omite, se usa defaultUsername del perfil
     o se pregunta de forma interactiva.
 
 .PARAMETER AdminUserName
@@ -28,13 +28,13 @@
     adminAccount.username en profiles.json o se pregunta de forma interactiva.
 
 .PARAMETER Simulate
-    Modo simulación: no modifica nada, solo muestra qué haría.
+    Modo simulacion: no modifica nada, solo muestra que haria.
 
 .PARAMETER Force
-    Omite la confirmación interactiva.
+    Omite la confirmacion interactiva.
 
 .PARAMETER Unattended
-    Ejecución desatendida (no pide datos; usa defaultUsername y -Force).
+    Ejecucion desatendida (no pide datos; usa defaultUsername y -Force).
 
 .PARAMETER ConfigPath
     Ruta alternativa a profiles.json.
@@ -43,11 +43,11 @@
     Ruta alternativa al archivo de sitios bloqueados.
 
 .EXAMPLE
-    # Simulación
+    # Simulacion
     powershell -ExecutionPolicy Bypass -File .\src\Invoke-ImeHardening.ps1 -Simulate
 
 .EXAMPLE
-    # Aplicar con perfil call-center y confirmación
+    # Aplicar con perfil call-center y confirmacion
     powershell -ExecutionPolicy Bypass -File .\src\Invoke-ImeHardening.ps1 -ProfileName call-center
 
 .EXAMPLE
@@ -80,7 +80,7 @@ $RepoName = 'windows-administration-tools'
 $RepoBranch = 'main'
 
 # ----------------------------------------------------------------------------
-# Resolución de ubicación de módulos y configuración (local o desde GitHub)
+# Resolucion de ubicacion de modulos y configuracion (local o desde GitHub)
 # ----------------------------------------------------------------------------
 function Resolve-ImeLocations {
     param([string]$DataRoot)
@@ -98,7 +98,7 @@ function Resolve-ImeLocations {
         return [pscustomobject]@{ Modules = $modsDir; Config = $cfgDir }
     }
 
-    # Ejecución remota (irm | iex) o sin archivos hermanos: descargar al runtime.
+    # Ejecucion remota (irm | iex) o sin archivos hermanos: descargar al runtime.
     $rt = Join-Path $DataRoot 'runtime'
     $modsDir = Join-Path $rt 'modules'
     $cfgDir = Join-Path $rt 'config'
@@ -124,7 +124,7 @@ function Resolve-ImeLocations {
 }
 
 # ----------------------------------------------------------------------------
-# Carga de módulos
+# Carga de modulos
 # ----------------------------------------------------------------------------
 $locations = Resolve-ImeLocations -DataRoot $DataRoot
 . (Join-Path $locations.Modules 'AuditAndBackup.ps1')
@@ -134,7 +134,7 @@ $locations = Resolve-ImeLocations -DataRoot $DataRoot
 . (Join-Path $locations.Modules 'NetworkHosts.ps1')
 
 # ----------------------------------------------------------------------------
-# Selección de perfil
+# Seleccion de perfil
 # ----------------------------------------------------------------------------
 function Select-ImeProfile {
     param([hashtable]$Context, [string]$Requested, [switch]$Unattended)
@@ -146,7 +146,7 @@ function Select-ImeProfile {
     }
     if ($Unattended) {
         if ($profiles.Count -eq 1) { return $profiles[0] }
-        throw 'Debe indicar -ProfileName en modo desatendido (hay más de un perfil).'
+        throw 'Debe indicar -ProfileName en modo desatendido (hay mas de un perfil).'
     }
     Write-Host ''
     Write-Host 'Seleccione el perfil operativo:' -ForegroundColor Cyan
@@ -154,12 +154,12 @@ function Select-ImeProfile {
         Write-Host ("  [{0}] {1}" -f ($i + 1), $profiles[$i].displayName)
     }
     while ($true) {
-        $sel = Read-Host 'Número del perfil'
+        $sel = Read-Host 'Numero del perfil'
         $idx = 0
         if ([int]::TryParse($sel, [ref]$idx) -and $idx -ge 1 -and $idx -le $profiles.Count) {
             return $profiles[$idx - 1]
         }
-        Write-Host '  Selección inválida.' -ForegroundColor Yellow
+        Write-Host '  Seleccion invalida.' -ForegroundColor Yellow
     }
 }
 
@@ -171,7 +171,7 @@ try {
     Assert-ImeAdministrator
 
     $ctx = Initialize-ImeContext -DataRoot $DataRoot -Simulate:$Simulate
-    Write-ImeLog $ctx "=== Inicio | Acción=$Accion | Simular=$($Simulate.IsPresent) ==="
+    Write-ImeLog $ctx "=== Inicio | Accion=$Accion | Simular=$($Simulate.IsPresent) ==="
 
     Test-ImeWindows $ctx | Out-Null
 
@@ -187,18 +187,18 @@ try {
     $ctx.Profile = Select-ImeProfile $ctx $ProfileName -Unattended:$Unattended
     Write-ImeLog $ctx "Perfil seleccionado: $($ctx.Profile.id) - $($ctx.Profile.displayName)"
 
-    # --- Acción Auditar: solo reporta y termina ---
+    # --- Accion Auditar: solo reporta y termina ---
     if ($Accion -eq 'Auditar') {
         $user = $StandardUserName
         if (-not $user -and -not $Unattended) { $user = $ctx.Profile.defaultUsername }
         $adminUser = $AdminUserName
         if (-not $adminUser) { $adminUser = $ctx.Config.adminAccount.username }
         Invoke-ImeAudit $ctx $user $adminUser
-        $exitCode = Complete-ImeRun $ctx 'Auditoría'
+        $exitCode = Complete-ImeRun $ctx 'Auditoria'
         exit $exitCode
     }
 
-    # Resolver usuario estándar
+    # Resolver usuario estandar
     $stdUser = $null
     if ($Accion -eq 'Aplicar') {
         $stdUser = Resolve-ImeStandardUserName $ctx $StandardUserName -Unattended:$Unattended
@@ -216,14 +216,14 @@ try {
         $adminUser = Resolve-ImeAdminUserName $ctx $AdminUserName -Unattended:$Unattended
     }
 
-    # Confirmación
+    # Confirmacion
     if (-not $Force -and -not $Simulate -and -not $Unattended) {
         Write-Host ''
-        Write-Host "Acción: $Accion" -ForegroundColor Cyan
+        Write-Host "Accion: $Accion" -ForegroundColor Cyan
         Write-Host ("  Perfil: {0} ({1})" -f $ctx.Profile.id, $ctx.Profile.displayName)
-        if ($stdUser) { Write-Host "  Usuario estándar: $stdUser" }
+        if ($stdUser) { Write-Host "  Usuario estandar: $stdUser" }
         if ($adminUser) { Write-Host "  Administrador: $adminUser" }
-        if ((Read-Host '¿Continuar? (S/N)') -notmatch '^[sSyY]') {
+        if ((Read-Host 'Continuar? (S/N)') -notmatch '^[sSyY]') {
             Write-ImeLog $ctx 'Cancelado por el usuario.'
             exit 0
         }
@@ -249,7 +249,7 @@ try {
     }
 
     Write-Host ''
-    Write-ImeLog $ctx 'El usuario estándar debe cerrar sesión y volver a entrar; los navegadores deben reiniciarse (edge://policy para verificar).' 'AVISO'
+    Write-ImeLog $ctx 'El usuario estandar debe cerrar sesion y volver a entrar; los navegadores deben reiniciarse (edge://policy para verificar).' 'AVISO'
     $exitCode = Complete-ImeRun $ctx $Accion
 }
 catch {

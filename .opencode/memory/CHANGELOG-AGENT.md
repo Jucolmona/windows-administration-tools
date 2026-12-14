@@ -24,3 +24,9 @@
 - **Desmarca genérica:** README y literales sin "IMECO"; `C:\ProgramData\WindowsHardening`, `$env:ADMIN_PASS`, `HARDENING-BLOCKLIST`; `adminAccount.username` por defecto `SOPORTE`.
 - **Docs:** `docs/runbook-imeco.md` → `docs/runbook.md`; `AGENTS.md` y skill `local-accounts-and-profiles` actualizadas.
 - **Validado:** 9/9 archivos OK; prueba funcional del administrador configurable (`-AdminUserName` / default) OK.
+
+## 2026-12-13 (4ª intervención) — Corrección de ejecución remota `irm | iex`
+- **Bug:** el BOM UTF-8 al inicio de `Invoke-ImeHardening.ps1` rompía el parseo con `irm ... | iex` (bloque de comentarios malinterpretado: "Falta una expresión después del operador unario '-'").
+- **Fix:** `src/Invoke-ImeHardening.ps1` convertido a **ASCII puro sin BOM** (los módulos conservan UTF-8 con BOM).
+- **README:** añadida sección "Prueba sin efectos (simulación)" con `-Simulate`.
+- **Validado:** `[ScriptBlock]::Create` OK (simula `iex`); 9/9 archivos OK.

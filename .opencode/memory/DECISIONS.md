@@ -70,3 +70,8 @@
 - **Decisión:** mover `Aplicar-Politicas.ps1` y `config/config.json` a `legacy/` (ya no se usan; el refactor los sustituye).
 - **Contexto/Motivo:** pendiente de la refactorización; el script monolítico queda como referencia histórica.
 - **Impacto/Alternativa descartada:** se descartó borrarlos (Git conserva el historial; se prefiere mover a `legacy/` para no perder código).
+
+## D-014 · Entry point ASCII + sin BOM para `irm | iex`
+- **Decisión:** `src/Invoke-ImeHardening.ps1` se guarda **ASCII puro y sin BOM**; los módulos (`src/modules/*.ps1`) conservan UTF-8 con BOM.
+- **Contexto/Motivo:** el BOM UTF-8 al inicio del script rompe el parseo del bloque de comentarios `<# ... #>` cuando se ejecuta con `irm ... | iex` (error "Falta una expresión después del operador unario '-'"). Sin BOM y en ASCII, el entry point funciona tanto vía `iex` como por `-File` en PowerShell 5.1.
+- **Impacto/Alternativa descartada:** los mensajes del orquestador pierden acentos (se transliteraron a ASCII). Los módulos solo se cargan desde disco (dot-source), por lo que su BOM sigue siendo válido y correcto.
