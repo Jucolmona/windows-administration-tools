@@ -1,9 +1,18 @@
-﻿# Un dominio por línea. Las líneas que empiezan con # son comentarios.
-# Se bloquea el dominio y su variante con www (en hosts), y todos sus
-# subdominios (en Edge y Chrome). Puede escribir la URL completa; se limpia sola.
+﻿# Lista de sitios a bloquear (EJEMPLO).
 #
-# Ejemplos (quite el # para activarlos):
+# - Un dominio por línea (quite el # para activarlo).
+# - Se bloquea el dominio y su variante "www" (en el archivo hosts) y todos sus
+#   subdominios (en Edge y Chrome).
+# - Las líneas que empiezan con # son comentarios y se ignoran.
+#
+# Este archivo es SOLO UN EJEMPLO. Para su entorno real:
+#   1. Edite este archivo, o
+#   2. Cree su propio .txt y apúntelo en el menú o con el parámetro -BlocklistPath.
+#
+# Ejemplos (inactivos; quite el # para activarlos):
 # facebook.com
 # instagram.com
 # tiktok.com
 # youtube.com
+# x.com
+# reddit.com

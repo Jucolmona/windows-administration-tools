@@ -24,6 +24,31 @@ function Import-ImeBlocklist {
     return $res.ToArray()
 }
 
+function Resolve-ImeBlocklistPath {
+    param([hashtable]$Context, [string]$Requested, [string]$ConfigDir, [switch]$Unattended)
+    # 1. Parámetro explícito (-BlocklistPath)
+    if ($Requested) { return $Requested }
+    # 2. Archivo definido por el perfil (blocklistFile)
+    $profFile = $Context.Profile.blocklistFile
+    if ($profFile) {
+        if ([IO.Path]::IsPathRooted($profFile)) { return $profFile }
+        return (Join-Path $ConfigDir $profFile)
+    }
+    # 3. Archivo por defecto (defaults.blocklistFile o sites-blocklist.txt)
+    $defFile = $Context.Config.defaults.blocklistFile
+    $defPath = if ($defFile) { Join-Path $ConfigDir $defFile } else { Join-Path $ConfigDir 'sites-blocklist.txt' }
+    # 4. Pregunta interactiva
+    if (-not $Unattended) {
+        Write-Host ''
+        Write-Host 'Lista de sitios a bloquear:' -ForegroundColor Cyan
+        $ans = (Read-Host "  Ruta del archivo .txt (Enter = ejemplo del repo; N = sin bloqueo)").Trim()
+        if ($ans -eq '') { return $defPath }
+        if ($ans -match '^[nN]$') { return $null }
+        return $ans
+    }
+    return $defPath
+}
+
 function Update-ImeHostsBlock {
     param([hashtable]$Context, [string[]]$Domains, [switch]$Remove)
     $path = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'

@@ -30,3 +30,10 @@
 - **Fix:** `src/Invoke-ImeHardening.ps1` convertido a **ASCII puro sin BOM** (los módulos conservan UTF-8 con BOM).
 - **README:** añadida sección "Prueba sin efectos (simulación)" con `-Simulate`.
 - **Validado:** `[ScriptBlock]::Create` OK (simula `iex`); 9/9 archivos OK.
+
+## 2026-12-13 (5ª intervención) — Perfiles genéricos + lista de sitios configurable
+- **Perfiles:** 5 específicos → 3 genéricos por nivel de restricción (`restringido`, `operativo`, `oficina`), editables en `config/profiles.json`.
+- **Lista de sitios:** nueva `Resolve-ImeBlocklistPath` (`-BlocklistPath` → `blocklistFile` del perfil → menú interactivo → `defaults.blocklistFile`).
+- **`sites-blocklist.txt`:** convertido en ejemplo (dominios de muestra comentados).
+- **README:** sección "Personalización".
+- **Validado:** 9/9 archivos OK; prueba funcional (3 perfiles, resolución de ruta, import de ejemplo/custom) OK.

@@ -82,6 +82,32 @@ powershell -ExecutionPolicy Bypass -File $f -Simulate
 | `-Force` | Omite la confirmación interactiva |
 | `-Unattended` | Ejecución desatendida (usa valores por defecto) |
 
+## Personalización
+
+### Perfiles
+
+Los perfiles están definidos en `config/profiles.json`. Los tres perfiles incluidos
+son genéricos (por nivel de restricción) y sirven de punto de partida:
+
+- `restringido`: máxima restricción (kiosco / navegador único).
+- `operativo`: restricción media (conserva la línea de comandos).
+- `oficina`: restricción baja (permite USB, sin bloqueo de sitios).
+
+Puede editar, renombrar o añadir perfiles según las necesidades de cada organización
+(cada perfil define sus `policies`, `defaultUsername` y `allowedApps`).
+
+### Lista de sitios a bloquear
+
+El bloqueo de sitios usa un archivo `.txt` (un dominio por línea). Hay tres formas
+de indicarlo:
+
+1. Parámetro `-BlocklistPath "C:\ruta\mi-lista.txt"`.
+2. El menú interactivo pregunta la ruta (Enter = ejemplo del repo, `N` = sin bloqueo).
+3. Campo `blocklistFile` en el perfil, o `defaults.blocklistFile`.
+
+`config/sites-blocklist.txt` es solo un ejemplo con dominios de muestra comentados.
+Cree su propio archivo y apúntelo desde el menú o el parámetro.
+
 ## Seguridad
 
 - **Cero secretos:** no se almacenan contraseñas reales ni datos sensibles en el repositorio.

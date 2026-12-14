@@ -2,11 +2,12 @@
   "adminAccount": {
     "username": "SOPORTE",
     "fullName": "Soporte Técnico Local",
-    "description": "Cuenta administrativa estandarizada de soporte técnico",
+    "description": "Cuenta administrativa local de soporte técnico",
     "passwordNeverExpires": true
   },
   "defaults": {
     "logRoot": "C:\\ProgramData\\WindowsHardening",
+    "blocklistFile": "sites-blocklist.txt",
     "allowedBrowsers": ["msedge.exe", "chrome.exe"],
     "blockedExecutables": [
       "mmc.exe",
@@ -32,10 +33,10 @@
   },
   "profiles": [
     {
-      "id": "call-center",
-      "displayName": "Call Center / Agendamiento Telefónico",
-      "defaultUsername": "CallCenter",
-      "description": "Puesto restringido exclusivamente a navegador web y ERP.",
+      "id": "restringido",
+      "displayName": "Restringido (kiosco / navegador único)",
+      "defaultUsername": "Operador",
+      "description": "Máxima restricción: solo navegador web y aplicaciones autorizadas.",
       "policies": {
         "blockControlPanel": true,
         "blockThemesAndWallpaper": true,
@@ -49,27 +50,10 @@
       "allowedApps": ["msedge.exe", "chrome.exe"]
     },
     {
-      "id": "admisiones",
-      "displayName": "Agendamiento Presencial / Recepción",
-      "defaultUsername": "Agendamiento",
-      "description": "Puesto de atención y agendamiento con bloqueo de USB, drivers y configuración.",
-      "policies": {
-        "blockControlPanel": true,
-        "blockThemesAndWallpaper": true,
-        "blockAdminTools": true,
-        "blockCmdAndPowerShell": true,
-        "blockRegistryTools": true,
-        "blockUsbStorage": true,
-        "blockDriverInstall": true,
-        "applyHostsBlocklist": true
-      },
-      "allowedApps": ["msedge.exe", "chrome.exe"]
-    },
-    {
-      "id": "consultorios",
-      "displayName": "Consultorios / Atención Clínica",
-      "defaultUsername": "Consultorio",
-      "description": "Puesto clínico con bloqueo de USB, drivers y configuración, conservando línea de comandos para herramientas clínicas.",
+      "id": "operativo",
+      "displayName": "Operativo (estación de trabajo)",
+      "defaultUsername": "Usuario",
+      "description": "Restricción media: bloquea configuración y dispositivos, conserva la línea de comandos.",
       "policies": {
         "blockControlPanel": true,
         "blockThemesAndWallpaper": true,
@@ -78,15 +62,15 @@
         "blockRegistryTools": true,
         "blockUsbStorage": true,
         "blockDriverInstall": true,
-        "applyHostsBlocklist": false
+        "applyHostsBlocklist": true
       },
       "allowedApps": ["msedge.exe", "chrome.exe"]
     },
     {
-      "id": "personal-administrativo",
-      "displayName": "Personal Administrativo",
-      "defaultUsername": "Administrativo",
-      "description": "Puesto de oficina con restricciones de herramientas administrativas y registro, sin bloqueo de USB.",
+      "id": "oficina",
+      "displayName": "Oficina / Administrativo",
+      "defaultUsername": "Oficina",
+      "description": "Restricción baja: bloquea herramientas administrativas, permite USB y no bloquea sitios.",
       "policies": {
         "blockControlPanel": false,
         "blockThemesAndWallpaper": false,
@@ -98,23 +82,6 @@
         "applyHostsBlocklist": false
       },
       "allowedApps": ["msedge.exe", "chrome.exe", "winword.exe", "excel.exe"]
-    },
-    {
-      "id": "estandar-restringido",
-      "displayName": "Estándar Restringido (genérico)",
-      "defaultUsername": "Operador",
-      "description": "Perfil genérico con el máximo nivel de restricciones.",
-      "policies": {
-        "blockControlPanel": true,
-        "blockThemesAndWallpaper": true,
-        "blockAdminTools": true,
-        "blockCmdAndPowerShell": true,
-        "blockRegistryTools": true,
-        "blockUsbStorage": true,
-        "blockDriverInstall": true,
-        "applyHostsBlocklist": true
-      },
-      "allowedApps": ["msedge.exe", "chrome.exe"]
     }
   ]
 }

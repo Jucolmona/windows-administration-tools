@@ -75,3 +75,8 @@
 - **Decisión:** `src/Invoke-ImeHardening.ps1` se guarda **ASCII puro y sin BOM**; los módulos (`src/modules/*.ps1`) conservan UTF-8 con BOM.
 - **Contexto/Motivo:** el BOM UTF-8 al inicio del script rompe el parseo del bloque de comentarios `<# ... #>` cuando se ejecuta con `irm ... | iex` (error "Falta una expresión después del operador unario '-'"). Sin BOM y en ASCII, el entry point funciona tanto vía `iex` como por `-File` en PowerShell 5.1.
 - **Impacto/Alternativa descartada:** los mensajes del orquestador pierden acentos (se transliteraron a ASCII). Los módulos solo se cargan desde disco (dot-source), por lo que su BOM sigue siendo válido y correcto.
+
+## D-015 · Perfiles genéricos y lista de sitios configurable
+- **Decisión:** reemplazar los perfiles específicos por 3 perfiles genéricos por nivel de restricción (`restringido`, `operativo`, `oficina`), editables en `config/profiles.json`. La lista de sitios se resuelve en este orden: `-BlocklistPath` → `blocklistFile` del perfil → pregunta interactiva → `defaults.blocklistFile` (ejemplo `sites-blocklist.txt`).
+- **Contexto/Motivo:** petición del usuario: la herramienta debe adaptarse a cualquier compañía (no roles de un lugar concreto) y permitir una lista de sitios propia cargada desde una ruta.
+- **Impacto/Alternativa descartada:** se añadió `Resolve-ImeBlocklistPath` y se reordenó el orquestador (perfil antes que blocklist). `sites-blocklist.txt` queda como ejemplo con dominios comentados.

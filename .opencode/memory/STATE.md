@@ -10,16 +10,17 @@
   - `src/modules/DeviceAndDriverLock.ps1` — USB/almacenamiento removible + bloqueo de instalación de drivers, con excepciones HID/impresoras.
   - `src/modules/NetworkHosts.ps1` — bloque `hosts` idempotente + `URLBlocklist` + DoH off.
   - `src/modules/AuditAndBackup.ps1` — contexto global, logging, respaldos previos y auditoría.
-- **Configuración:** `config/profiles.json` (`adminAccount` + `defaults` + 5 perfiles) y `config/sites-blocklist.txt`.
+- **Configuración:** `config/profiles.json` (`adminAccount` + `defaults` + 3 perfiles genéricos) y `config/sites-blocklist.txt` (ejemplo). Lista de sitios configurable (`-BlocklistPath` / `blocklistFile` / menú).
 - **Retirado a `legacy/`:** `Aplicar-Politicas.ps1` y `config/config.json` (heredados; ya no se usan).
 - **Tests/docs:** `tests/Validate-Project.ps1` (AST + JSON + codificación), `docs/runbook.md`, `README.md`.
 - **Validación:** 9/9 archivos OK (AST/JSON/codificación); 38 funciones; prueba funcional del administrador configurable OK.
 
 ## Último avance
-- Turno actual (4ª intervención):
-  - Corregida la ejecución remota `irm | iex`: el entry point ahora es ASCII puro sin BOM (el BOM rompía el parseo del bloque de comentarios). Los módulos conservan UTF-8 con BOM.
-  - README: sección "Prueba sin efectos (simulación)" con `-Simulate`.
-- Intervención previa (3ª): administrador configurable, desmarca "IMECO" → genérico y retiro de heredados a `legacy/`.
+- Turno actual (5ª intervención):
+  - Perfiles genéricos: 5 específicos → 3 por nivel de restricción (`restringido`, `operativo`, `oficina`), editables en `profiles.json`.
+  - Lista de sitios configurable: `Resolve-ImeBlocklistPath` (`-BlocklistPath` → `blocklistFile` del perfil → menú → `defaults.blocklistFile`). `sites-blocklist.txt` queda como ejemplo.
+  - README: sección "Personalización".
+- Intervención previa (4ª): corrección de `irm | iex` (entry point ASCII sin BOM) y README de simulación.
 - Bugs previos corregidos: codificación UTF-8 con BOM (módulos); `$var:` en string; retorno de arrays.
 
 ## Próximos pasos (priorizado)

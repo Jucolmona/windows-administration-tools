@@ -179,13 +179,25 @@ try {
                else { Join-Path $locations.Config 'profiles.json' }
     $ctx.Config = Import-ImeConfig $ctx $cfgFile
 
-    $blockFile = if ($BlocklistPath) { $BlocklistPath }
-                 else { Join-Path $locations.Config 'sites-blocklist.txt' }
-    $ctx.Blocklist = @(Import-ImeBlocklist $ctx $blockFile)
-    Write-ImeLog $ctx "Dominios bloqueados cargados: $($ctx.Blocklist.Count)"
-
     $ctx.Profile = Select-ImeProfile $ctx $ProfileName -Unattended:$Unattended
     Write-ImeLog $ctx "Perfil seleccionado: $($ctx.Profile.id) - $($ctx.Profile.displayName)"
+
+    # Bloqueo de sitios: resolver ruta del archivo (parametro, perfil o pregunta interactiva)
+    if ($ctx.Profile.policies.applyHostsBlocklist) {
+        $blockFile = Resolve-ImeBlocklistPath $ctx $BlocklistPath $locations.Config -Unattended:$Unattended
+        if ($blockFile) {
+            $ctx.Blocklist = @(Import-ImeBlocklist $ctx $blockFile)
+        }
+        else {
+            $ctx.Blocklist = @()
+            Write-ImeLog $ctx 'Sin lista de sitios: no se bloquearan dominios.'
+        }
+    }
+    else {
+        $ctx.Blocklist = @()
+        Write-ImeLog $ctx 'Bloqueo de sitios desactivado en este perfil.'
+    }
+    Write-ImeLog $ctx "Dominios bloqueados cargados: $($ctx.Blocklist.Count)"
 
     # --- Accion Auditar: solo reporta y termina ---
     if ($Accion -eq 'Auditar') {
